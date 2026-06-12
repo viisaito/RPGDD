@@ -1211,7 +1211,7 @@
       case 'IQ':
         return v >= 17 ? `+${v - 10}% perícias` : '';
       case 'Spd':
-        return `${v * 5} pés/round`;
+        return `${v * 2}m/round`;
       case 'LCK': {
         const pts = Math.floor(v / 4);
         return `${pts} pts/sessão`;
@@ -1317,7 +1317,7 @@
     }
     document.getElementById('hpVal').textContent = hp;
     document.getElementById('sdcVal').textContent = sdc;
-    document.getElementById('spdVal').textContent = `${spd * 5} ft`;
+    document.getElementById('spdVal').textContent = `${spd * 2}m`;
     document.getElementById('lckVal').textContent = `${Math.floor(lck / 4)} pts`;
   }
 
@@ -1529,7 +1529,7 @@
 
     const occ = OCCS[data.o] || {};
     const lckPts = Math.floor((data.a.LCK || 0) / 4);
-    const spdFt  = (data.a.Spd || 0) * 20;
+    const spdM = (data.a.Spd || 0) * 2;
 
     function skillRow(key, tag) {
       const sk = getSkillDisplay(key);
@@ -1578,7 +1578,7 @@
           <div class="vm-stat"><div class="sl">HIT POINTS</div><div class="sv">${data.hp}</div></div>
           <div class="vm-stat"><div class="sl">S.D.C.</div><div class="sv">${data.sdc}</div></div>
           <div class="vm-stat"><div class="sl">SORTE / SESSÃO</div><div class="sv">${lckPts} pts</div></div>
-          <div class="vm-stat"><div class="sl">MOVIMENTO</div><div class="sv">${spdFt} ft</div></div>
+          <div class="vm-stat"><div class="sl">MOVIMENTO</div><div class="sv">${spdM}m</div></div>
         </div>
       </div>
       <div class="vm-section">
