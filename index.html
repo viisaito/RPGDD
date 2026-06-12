@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="frame-ancestors *">
+<title>Dead Reign — Subject Dossier</title>
+<script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Stardos+Stencil:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --paper: #e8dfc8;
+    --paper-dark: #d4c8a8;
+    --ink: #1f1a14;
+    --ink-soft: #4a3f2f;
+    --stamp-red: #8a1a1a;
+    --stamp-red-fade: rgba(138, 26, 26, 0.65);
+    --rule: #6b5a3f;
+    --warn: #b8651f;
+    --bg: #2a2620;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Special Elite', 'Courier New', monospace;
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 32px 16px;
+    line-height: 1.5;
+  }
+
+  .dossier {
+    max-width: 880px;
+    margin: 0 auto;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(107, 90, 63, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(107, 90, 63, 0.06) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(31, 26, 20, 0.02) 2px, rgba(31, 26, 20, 0.02) 3px);
+    padding: 48px 56px;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5), inset 0 0 80px rgba(107, 90, 63, 0.1);
+  }
+
+  .dossier::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 15% 8%, rgba(138, 26, 26, 0.04), transparent 30%),
+      radial-gradient(ellipse at 92% 95%, rgba(74, 63, 47, 0.08), transparent 25%);
+  }
+
+  /* ---- Header / classified stamp ---- */
+  .classified-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-top: 3px double var(--ink);
+    border-bottom: 3px double var(--ink);
+    padding: 12px 0;
+    margin-bottom: 36px;
+    font-family: 'Stardos Stencil', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    font-size: 11px;
+  }
+  .classified-bar .left { color: var(--stamp-red); }
+  .classified-bar .right { color: var(--ink-soft); }
+
+  .title-stamp {
+    text-align: center;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .title-stamp h1 {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-weight: 700;
+    font-size: 56px;
+    letter-spacing: 0.12em;
+    color: var(--stamp-red);
+    line-height: 1;
+    text-shadow: 1px 1px 0 rgba(138, 26, 26, 0.25);
+    transform: rotate(-1.5deg);
+    display: inline-block;
+    padding: 8px 24px;
+    border: 4px solid var(--stamp-red);
+    border-radius: 4px;
+    opacity: 0.92;
+  }
+  .title-stamp .sub {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Section headers (rubber stamp style) ---- */
+  .section {
+    margin-top: 40px;
+    border-top: 1px solid var(--rule);
+    padding-top: 24px;
+  }
+  .section-header {
+    display: inline-block;
+    font-family: 'Stardos Stencil', sans-serif;
+    font-weight: 700;
+    color: var(--stamp-red);
+    border: 2.5px solid var(--stamp-red);
+    padding: 4px 16px;
+    letter-spacing: 0.18em;
+    font-size: 14px;
+    margin-bottom: 20px;
+    transform: rotate(-0.8deg);
+    opacity: 0.88;
+  }
+  .section-header.olive {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  /* ---- Subject form line ---- */
+  .form-row {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .form-label {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--ink-soft);
+    min-width: 140px;
+  }
+  .form-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid var(--ink);
+    padding: 4px 2px;
+    font-family: 'Special Elite', monospace;
+    font-size: 17px;
+    color: var(--ink);
+    outline: none;
+  }
+  .form-input:focus { border-bottom-color: var(--stamp-red); }
+
+  /* ---- Attributes grid ---- */
+  .attr-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .attr-cell {
+    border: 1.5px solid var(--ink);
+    padding: 12px 10px;
+    background: rgba(255,255,255,0.15);
+    position: relative;
+  }
+  .attr-cell .key {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+  }
+  .attr-cell .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 32px;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-top: 2px;
+    min-height: 38px;
+  }
+  .attr-cell .value.exceptional { color: var(--stamp-red); }
+  .attr-cell .desc {
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    line-height: 1.3;
+    min-height: 28px;
+  }
+  .attr-cell .bonus {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--stamp-red);
+    margin-top: 6px;
+    font-weight: 700;
+    min-height: 14px;
+  }
+
+  /* ---- Buttons ---- */
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  button.action {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-weight: 700;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    padding: 12px 28px;
+    letter-spacing: 0.18em;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  button.action:hover:not(:disabled) {
+    background: var(--stamp-red);
+    transform: translateY(-1px);
+  }
+  button.action:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  button.action.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    padding: 10px 26px;
+  }
+  button.action.secondary:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* ---- Derived stats ---- */
+  .derived-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .derived-cell {
+    border-left: 3px solid var(--stamp-red);
+    padding: 6px 14px;
+  }
+  .derived-cell .label {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--ink-soft);
+  }
+  .derived-cell .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* ---- Class selection ---- */
+  .occ-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .occ-option {
+    border: 1.5px solid var(--ink);
+    padding: 10px 14px;
+    cursor: pointer;
+    background: transparent;
+    text-align: left;
+    transition: all 0.12s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Special Elite', monospace;
+  }
+  .occ-option:hover { background: rgba(31,26,20,0.06); }
+  .occ-option.selected {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .occ-option .check {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    width: 16px;
+    text-align: center;
+  }
+  .occ-option .name-en {
+    font-family: 'Stardos Stencil', sans-serif;
+    letter-spacing: 0.08em;
+    font-size: 13px;
+  }
+  .occ-option .name-pt {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-left: auto;
+  }
+  .occ-option.selected .name-pt { color: var(--paper-dark); }
+
+  .occ-detail {
+    border: 1px dashed var(--ink-soft);
+    padding: 18px 22px;
+    background: rgba(255,255,255,0.2);
+    margin-top: 12px;
+    display: none;
+  }
+  .occ-detail.active { display: block; }
+  .occ-detail h3 {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.1em;
+    color: var(--stamp-red);
+    margin-bottom: 8px;
+  }
+  .occ-detail .desc { margin-bottom: 14px; font-size: 14px; }
+  .occ-detail .sub-block { margin-top: 10px; }
+  .occ-detail .sub-label {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 10px;
+    color: var(--ink-soft);
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .occ-detail .sub-content { font-size: 13.5px; line-height: 1.6; }
+
+  /* ---- Backstory ---- */
+  .backstory-output {
+    margin-top: 18px;
+    background: rgba(255,255,255,0.3);
+    border: 1px solid var(--ink-soft);
+    padding: 22px 26px;
+    min-height: 100px;
+    font-size: 14.5px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    position: relative;
+  }
+  .backstory-output:empty::before {
+    content: '— SEM REGISTRO —';
+    font-family: 'Stardos Stencil', sans-serif;
+    color: var(--ink-soft);
+    letter-spacing: 0.2em;
+    font-size: 13px;
+    opacity: 0.5;
+  }
+  .loading {
+    display: inline-block;
+    font-family: 'Stardos Stencil', sans-serif;
+    letter-spacing: 0.2em;
+    color: var(--stamp-red);
+  }
+  .loading::after {
+    content: '_';
+    animation: blink 0.7s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---- Footer ---- */
+  .footer {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 3px double var(--ink);
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  .error-msg {
+    color: var(--stamp-red);
+    font-size: 13px;
+    margin-top: 10px;
+    font-family: 'Special Elite', monospace;
+  }
+
+  /* ---- Skill Picker ---- */
+  .skill-picker { margin-bottom: 24px; }
+  .skill-picker-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .skill-picker-title {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+  }
+  .skill-req {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  .skill-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    margin-left: auto;
+    color: var(--ink-soft);
+    transition: color 0.2s;
+  }
+  .skill-count.complete { color: #5a8a2a; }
+  .skill-count.over { color: var(--stamp-red); }
+
+  .cat-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .cat-btn {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    background: transparent;
+    border: 1.5px solid var(--ink-soft);
+    color: var(--ink-soft);
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .cat-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .cat-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .skill-list {
+    border: 1px solid var(--rule);
+    background: rgba(255,255,255,0.2);
+    max-height: 260px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .skill-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(31,26,20,0.1);
+    cursor: pointer;
+    transition: background 0.1s;
+    user-select: none;
+  }
+  .skill-item:last-child { border-bottom: none; }
+  .skill-item:hover { background: rgba(31,26,20,0.05); }
+  .skill-item.checked { background: rgba(31,26,20,0.08); }
+  .skill-item.disabled { opacity: 0.4; cursor: not-allowed; }
+  .skill-checkbox {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink-soft);
+    min-width: 16px;
+    margin-top: 1px;
+  }
+  .skill-item.checked .skill-checkbox { color: var(--stamp-red); }
+  .skill-info { flex: 1; }
+  .skill-name {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: normal;
+  }
+  .skill-meta {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+  .skill-meta .base-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--warn);
+  }
+  .skill-already {
+    font-size: 11px;
+    color: var(--stamp-red);
+    font-style: italic;
+    padding: 8px 14px;
+  }
+
+  .selected-summary {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 12.5px;
+    font-family: 'Special Elite', monospace;
+    min-height: 36px;
+    border-left: 4px solid var(--stamp-red);
+    display: none;
+  }
+  .selected-summary.visible { display: block; }
+  .selected-summary strong {
+    font-family: 'Stardos Stencil', sans-serif;
+    color: #ffba66;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* ---- Share / Link box ---- */
+  .share-section { margin-top: 20px; display: none; }
+  .share-section.visible { display: block; }
+  .link-box {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+  .link-url {
+    flex: 1;
+    min-width: 0;
+    background: var(--ink);
+    color: #ffba66;
+    border: none;
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    word-break: break-all;
+    cursor: text;
+    user-select: all;
+  }
+  .link-note {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-top: 8px;
+  }
+
+  /* ---- View Mode ---- */
+  #viewMode { display: none; }
+  #creationMode { display: block; }
+
+  .vm-header {
+    text-align: center;
+    padding: 16px 0 30px;
+    border-bottom: 3px double var(--ink);
+    margin-bottom: 32px;
+  }
+  .vm-header h1 {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 36px;
+    letter-spacing: 0.1em;
+    color: var(--stamp-red);
+    border: 3px solid var(--stamp-red);
+    display: inline-block;
+    padding: 4px 18px;
+    transform: rotate(-1deg);
+    opacity: 0.92;
+  }
+  .vm-header .vm-name {
+    font-family: 'Special Elite', monospace;
+    font-size: 28px;
+    margin-top: 14px;
+    color: var(--ink);
+  }
+  .vm-header .vm-occ {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: var(--stamp-red);
+    margin-top: 4px;
+  }
+
+  .vm-section { margin-bottom: 32px; }
+  .vm-label {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--stamp-red);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .vm-attr-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .vm-attr {
+    border: 1.5px solid var(--ink);
+    padding: 10px 10px 8px;
+    background: rgba(255,255,255,0.15);
+    text-align: center;
+  }
+  .vm-attr .ak {
+    font-family: 'Stardos Stencil', sans-serif;
+    font-size: 10px;
+    color: var(--stamp-red);
+    letter-spacing: 0.1em;
+  }
+  .vm-attr .av {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+    margin: 2px 0;
+  }
+  .vm-attr .av.ex { color: var(--stamp-red); }
+  .vm-attr .ab {
+    font-size: 10px;
+    color: var(--warn);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 14px;
+  }
+
+  .vm-derived {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .vm-stat {
+    border-left: 3px solid var(--stamp-red);
+    padding: 6px 12px;
+  }
+  .vm-stat .sl { font-family: 'Stardos Stencil', sans-serif; font-size: 9px; color: var(--ink-soft); letter-spacing: 0.15em; }
+  .vm-stat .sv { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; }
+
+  .vm-skills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px 18px;
+  }
+  .vm-skill {
+    border-bottom: 1px dashed rgba(31,26,20,0.15);
+    padding: 5px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .vm-skill .sn { font-size: 12.5px; flex: 1; }
+  .vm-skill .sp {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--warn);
+    white-space: nowrap;
+  }
+  .vm-skill .st {
+    font-size: 10px;
+    color: var(--ink-soft);
+    font-family: 'Stardos Stencil', sans-serif;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .vm-equip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .vm-item {
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 12px;
+    padding: 4px 12px;
+    font-family: 'Special Elite', monospace;
+  }
+
+  .vm-combat {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .vm-combat-cell {
+    border: 1px solid var(--rule);
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.15);
+  }
+  .vm-combat-cell .cl { font-family: 'Stardos Stencil', sans-serif; font-size: 10px; color: var(--ink-soft); letter-spacing: 0.1em; display: block; margin-bottom: 2px; }
+  .vm-combat-cell .cv { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; }
+
+  .vm-backstory {
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid var(--rule);
+    padding: 18px 22px;
+  }
+
+  .vm-weakness {
+    border-left: 3px solid var(--stamp-red);
+    background: rgba(138,26,26,0.06);
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-top: 8px;
+    color: var(--stamp-red);
+  }
+
+  .vm-occ-bonus {
+    border-left: 3px solid var(--warn);
+    background: rgba(184,101,31,0.06);
+    padding: 10px 14px;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .vm-btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+    border-top: 3px double var(--ink);
+  }
+
+  /* ---- Responsive view mode ---- */
+  @media (max-width: 720px) {
+    .vm-attr-grid { grid-template-columns: repeat(2, 1fr); }
+    .vm-derived { grid-template-columns: repeat(2, 1fr); }
+    .vm-skills { grid-template-columns: 1fr; }
+    .vm-combat { grid-template-columns: 1fr; }
+  }
+
+  /* ---- Print styles ---- */
+  @media print {
+    body { background: white; padding: 0; }
+    .dossier { box-shadow: none; max-width: none; }
+    button, .no-print, .share-section { display: none !important; }
+    .vm-btn-row { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="dossier">
+
+  <!-- ============================================================ -->
+  <!-- VIEW MODE (carregado via URL hash) -->
+  <!-- ============================================================ -->
+  <div id="viewMode"></div>
+
+  <!-- ============================================================ -->
+  <!-- CREATION MODE -->
+  <!-- ============================================================ -->
+  <div id="creationMode">
+
+  <div class="classified-bar">
+    <span class="left">⚠ CLASSIFICADO — NÍVEL 4</span>
+    <span class="right">FORMULÁRIO DR-001 / REV. 2010</span>
+  </div>
+
+  <div class="title-stamp">
+    <h1>DEAD REIGN</h1>
+    <div class="sub">SUBJECT DOSSIER · GERADOR DE PERSONAGEM</div>
+  </div>
+
+  <!-- IDENTIFICATION -->
+  <div class="section">
+    <span class="section-header olive">// IDENTIFICAÇÃO</span>
+    <div class="form-row">
+      <label class="form-label">NOME DO SOBREVIVENTE</label>
+      <input type="text" id="charName" class="form-input" placeholder="(opcional — deixe vazio para anônimo)">
+    </div>
+  </div>
+
+  <!-- ATTRIBUTES -->
+  <div class="section">
+    <span class="section-header">// ATRIBUTOS PRIMÁRIOS</span>
+    <div class="attr-grid" id="attrGrid"></div>
+    <div class="btn-row">
+      <button class="action" id="rollBtn">▸ ROLAR ATRIBUTOS</button>
+      <button class="action secondary" id="rerollBtn" disabled>↻ NOVA ROLAGEM</button>
+    </div>
+    <div style="font-size: 11px; color: var(--ink-soft); margin-top: 12px; font-style: italic;">
+      Sistema Palladium: 3d6 por atributo · rolagens 16+ ganham +1d6 adicional (com explosão em 6).
+    </div>
+  </div>
+
+  <!-- DERIVED STATS -->
+  <div class="section" id="derivedSection" style="display:none;">
+    <span class="section-header olive">// STATUS DERIVADOS · NÍVEL 1</span>
+    <div class="derived-grid">
+      <div class="derived-cell">
+        <div class="label">HIT POINTS</div>
+        <div class="val" id="hpVal">—</div>
+      </div>
+      <div class="derived-cell">
+        <div class="label">S.D.C.</div>
+        <div class="val" id="sdcVal">—</div>
+      </div>
+      <div class="derived-cell">
+        <div class="label">MOVIMENTO</div>
+        <div class="val" id="spdVal">—</div>
+      </div>
+      <div class="derived-cell">
+        <div class="label">SORTE / SESSÃO</div>
+        <div class="val" id="lckVal">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OCC SELECTION -->
+  <div class="section">
+    <span class="section-header">// O.C.C. — OCUPAÇÃO PRÉ/PÓS-WAVE</span>
+    <div class="occ-grid" id="occGrid"></div>
+    <div class="occ-detail" id="occDetail"></div>
+  </div>
+
+  <!-- SKILL SELECTION -->
+  <div class="section" id="skillSection" style="display:none">
+    <span class="section-header">// SELEÇÃO DE PERÍCIAS</span>
+
+    <div class="skill-picker">
+      <div class="skill-picker-header">
+        <span class="skill-picker-title">RELACIONADAS À CLASSE</span>
+        <span class="skill-req">escolha 3 das categorias liberadas</span>
+        <span class="skill-count" id="relatedCount">0 / 3</span>
+      </div>
+      <div class="cat-tabs" id="relatedCats"></div>
+      <div class="skill-list" id="relatedList">
+        <div style="padding:12px 14px; font-size:13px; color:var(--ink-soft); font-style:italic;">Selecione uma categoria acima.</div>
+      </div>
+      <div class="selected-summary" id="relatedSummary"></div>
+    </div>
+
+    <div class="skill-picker">
+      <div class="skill-picker-header">
+        <span class="skill-picker-title">SECUNDÁRIAS</span>
+        <span class="skill-req">escolha 2 — qualquer categoria, representa vida pré-Wave</span>
+        <span class="skill-count" id="secondaryCount">0 / 2</span>
+      </div>
+      <div class="cat-tabs" id="secondaryCats"></div>
+      <div class="skill-list" id="secondaryList">
+        <div style="padding:12px 14px; font-size:13px; color:var(--ink-soft); font-style:italic;">Selecione uma categoria acima.</div>
+      </div>
+      <div class="selected-summary" id="secondarySummary"></div>
+    </div>
+  </div>
+  <div class="section">
+    <span class="section-header">// FIELD REPORT — HISTÓRICO</span>
+    <div class="btn-row">
+      <button class="action" id="storyBtn" disabled>▸ GERAR HISTÓRICO</button>
+      <button class="action secondary" id="printBtn">⎙ IMPRIMIR DOSSIÊ</button>
+    </div>
+    <div id="storyError" class="error-msg" style="display:none;"></div>
+    <div class="backstory-output" id="storyOutput"></div>
+
+    <!-- SHARE LINK -->
+    <div class="share-section" id="shareSection">
+      <span class="section-header" style="margin-top:16px; display:inline-block;">// LINK DA FICHA</span>
+      <div class="link-box">
+        <div class="link-url" id="linkUrl" onclick="this.focus();document.execCommand('selectAll')"></div>
+        <button class="action" id="copyLinkBtn">⎘ COPIAR</button>
+      </div>
+      <div class="link-note">Cole este link no Sheet from Beyond para vincular ao token no Owlbear Rodeo.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    DEAD REIGN © PALLADIUM BOOKS · GERADOR NÃO-OFICIAL · USO DE MESA
+  </div>
+
+  </div><!-- /creationMode -->
+
+<script>
+  // ============================================================
+  // ATTRIBUTES
+  // ============================================================
+  const ATTRIBUTES = [
+    { key: 'IQ',  name: 'Inteligência',       desc: 'Bônus % perícias' },
+    { key: 'ME',  name: 'Resist. Mental',     desc: 'Vs medo, Horror Factor' },
+    { key: 'MA',  name: 'Afinidade Mental',   desc: 'Liderança, confiança' },
+    { key: 'PS',  name: 'Força Física',       desc: 'Bônus de dano melee' },
+    { key: 'PP',  name: 'Destreza Física',    desc: 'Ataque/aparar/esquiva' },
+    { key: 'PE',  name: 'Endurance Física',   desc: 'HP, fadiga, infecção' },
+    { key: 'LCK', name: 'Sorte',              desc: 'Pontos de sorte/sessão' },
+    { key: 'Spd', name: 'Velocidade',         desc: 'Movimento' },
+  ];
+
+  // ============================================================
+  // SKILL DATABASE
+  // ============================================================
+  const SKILL_CATS = {
+    fisica:      { label: 'Física' },
+    armas:       { label: 'Armas (WP)' },
+    comunicacao: { label: 'Comunicação' },
+    domestica:   { label: 'Doméstica' },
+    espionagem:  { label: 'Espionagem' },
+    medica:      { label: 'Médica' },
+    militar:     { label: 'Militar' },
+    piloto:      { label: 'Piloto' },
+    tecnica:     { label: 'Técnica' },
+    rogue:       { label: 'Malandragem' },
+    wilderness:  { label: 'Wilderness' },
+  };
+
+  // base: null = bônus passivo, sem rolagem d100
+  const SKILLS = {
+    fisica: [
+      { key:'athletics',  name:'Athletics (Geral)',       base:null, prog:null, bonus:'+1 PS, +1 PP, +2 PE, +10 SDC' },
+      { key:'bodybuilding',name:'Body Building',          base:null, prog:null, bonus:'+2 PS, +10 SDC' },
+      { key:'boxing',     name:'Boxing',                  base:null, prog:null, bonus:'+1 APM, +2 PP, +12 SDC, soco 2d4' },
+      { key:'wrestling',  name:'Wrestling',               base:null, prog:null, bonus:'+1 PS, +2 PE, +15 SDC' },
+      { key:'gymnastics', name:'Gymnastics',              base:50,   prog:5,    bonus:'+2 PP, +8 SDC, +10% Climb' },
+      { key:'acrobatics', name:'Acrobatics',              base:50,   prog:5,    bonus:'+2 PP, +6 SDC, queda controlada' },
+      { key:'running',    name:'Running',                 base:null, prog:null, bonus:'+1 Spd e +1 PE por nível' },
+      { key:'swimming',   name:'Swimming',                base:50,   prog:5,    bonus:'Resistência e movimento na água' },
+      { key:'climbing',   name:'Climbing',                base:40,   prog:5,    bonus:'Subir superfícies verticais' },
+      { key:'rappelling', name:'Rappelling',              base:30,   prog:5,    bonus:'Descer/subir com corda' },
+      { key:'prowl',      name:'Prowl',                   base:25,   prog:5,    bonus:'Movimento silencioso' },
+      { key:'hth_basic',  name:'Hand to Hand: Basic',     base:null, prog:null, bonus:'+1 APM níveis 3/6/9/12' },
+      { key:'hth_expert', name:'Hand to Hand: Expert',    base:null, prog:null, bonus:'+1 APM níveis 2/4/6... + bônus strike/parry' },
+    ],
+    armas: [
+      { key:'wp_pistol',  name:'WP Pistola',              base:null, prog:null, bonus:'+1 Strike a cada 2 níveis' },
+      { key:'wp_rifle',   name:'WP Rifle',                base:null, prog:null, bonus:'+1 Strike a cada 2 níveis' },
+      { key:'wp_shotgun', name:'WP Espingarda',           base:null, prog:null, bonus:'+1 Strike a cada 2 níveis' },
+      { key:'wp_knife',   name:'WP Faca',                 base:null, prog:null, bonus:'+1 Strike e +1 Parry a cada 2 níveis' },
+      { key:'wp_blunt',   name:'WP Contundente',          base:null, prog:null, bonus:'+1 Strike e +1 Parry a cada 2 níveis' },
+      { key:'wp_blade',   name:'WP Lâmina (machete/machado/espada)', base:null, prog:null, bonus:'+1 Strike e +1 Parry a cada 2 níveis' },
+      { key:'wp_bow',     name:'WP Arco',                 base:null, prog:null, bonus:'+1 Strike a cada 2 níveis' },
+      { key:'wp_improv',  name:'WP Improvisada',          base:null, prog:null, bonus:'+1 Strike e +1 Arremesso a cada 2 níveis' },
+    ],
+    comunicacao: [
+      { key:'radio_basic',name:'Rádio: Básico',           base:45,   prog:5,    bonus:'Operar rádios e comunicadores' },
+      { key:'radio_adv',  name:'Rádio: Avançado',         base:35,   prog:5,    bonus:'Reparar, codificar, alcance maior' },
+      { key:'language',   name:'Idioma Adicional',        base:40,   prog:5,    bonus:'Falar e entender idioma extra' },
+      { key:'lip_read',   name:'Leitura Labial',          base:25,   prog:4,    bonus:'Entender sem ouvir' },
+    ],
+    domestica: [
+      { key:'cooking',    name:'Cozinhar',                base:35,   prog:5,    bonus:'Preparar refeições com o que tiver' },
+      { key:'sewing',     name:'Costura / Reparos',       base:35,   prog:5,    bonus:'Remendar roupas e equipamento' },
+      { key:'id_plants',  name:'Identificar Plantas',     base:25,   prog:5,    bonus:'Comestíveis vs tóxicas' },
+      { key:'animals',    name:'Criação de Animais',      base:35,   prog:5,    bonus:'Cuidar e usar animais' },
+    ],
+    espionagem: [
+      { key:'disguise',   name:'Disfarce',                base:25,   prog:4,    bonus:'Passar por outra pessoa/grupo' },
+      { key:'interrogate',name:'Interrogatório',          base:30,   prog:5,    bonus:'Extrair informação sob pressão' },
+      { key:'surveillance',name:'Vigilância',             base:25,   prog:4,    bonus:'Seguir sem ser notado' },
+      { key:'escape_bonds',name:'Escapar de Amarras',     base:30,   prog:5,    bonus:'Sair de algemas, cordas etc.' },
+      { key:'conceal',    name:'Esconder Objeto',         base:20,   prog:4,    bonus:'Ocultar item em busca corporal' },
+      { key:'forgery',    name:'Falsificação',            base:20,   prog:4,    bonus:'Documentos e identidades falsas' },
+    ],
+    medica: [
+      { key:'first_aid',  name:'Primeiros Socorros',      base:40,   prog:5,    bonus:'Estabilizar, cura 1d6 HP' },
+      { key:'paramedic',  name:'Paramedicina',            base:30,   prog:5,    bonus:'Tratamentos de campo avançados' },
+      { key:'surgery',    name:'Cirurgia',                base:20,   prog:5,    bonus:'Operações de emergência' },
+      { key:'diagnosis',  name:'Diagnóstico',             base:25,   prog:5,    bonus:'Identificar condição e gravidade' },
+      { key:'pharmacy',   name:'Farmacologia',            base:25,   prog:5,    bonus:'Uso correto e substituição de remédios' },
+      { key:'psychology', name:'Psicologia Básica',       base:30,   prog:5,    bonus:'+5% social, identifica mentira' },
+    ],
+    militar: [
+      { key:'demolitions',name:'Demolições',              base:25,   prog:5,    bonus:'Usar e fabricar explosivos' },
+      { key:'demo_disp',  name:'Demolições — Descarte',   base:20,   prog:4,    bonus:'Desativar explosivos e armadilhas' },
+      { key:'land_nav',   name:'Navegação Terrestre',     base:40,   prog:5,    bonus:'Orientação, mapas, GPS morto' },
+      { key:'recon',      name:'Reconhecimento',          base:35,   prog:5,    bonus:'Avaliar área, detectar ameaças' },
+      { key:'camouflage', name:'Camuflagem',              base:20,   prog:4,    bonus:'Ocultar pessoas e acampamentos' },
+      { key:'tactics',    name:'Táticas',                 base:30,   prog:5,    bonus:'+2 iniciativa quando lidera grupo' },
+    ],
+    piloto: [
+      { key:'drive_car',  name:'Dirigir: Automóvel',      base:60,   prog:2,    bonus:'Veículos de passeio sob pressão' },
+      { key:'drive_truck',name:'Dirigir: Caminhão/Pesado',base:40,   prog:4,    bonus:'Caminhões, ônibus, táticos' },
+      { key:'motorcycle', name:'Motocicleta',             base:50,   prog:4,    bonus:'Motos e veículos de 2 rodas' },
+      { key:'boat',       name:'Barco',                   base:35,   prog:5,    bonus:'Embarcações a motor e remo' },
+    ],
+    tecnica: [
+      { key:'mech_auto',  name:'Mecânica Automotiva',     base:30,   prog:5,    bonus:'Consertar e adaptar veículos' },
+      { key:'mech_basic', name:'Mecânica Básica',         base:30,   prog:5,    bonus:'Consertos gerais e improvisação' },
+      { key:'electrical', name:'Elétrica Básica',         base:25,   prog:5,    bonus:'Circuitos, geradores, alarmes' },
+      { key:'welding',    name:'Solda',                   base:30,   prog:5,    bonus:'Metal, estruturas, armas improvisadas' },
+      { key:'lockpick',   name:'Arrombamento',            base:20,   prog:5,    bonus:'Abrir fechaduras silenciosamente' },
+      { key:'carpentry',  name:'Carpintaria',             base:30,   prog:5,    bonus:'Estruturas, barricadas, reparos' },
+      { key:'juryrig',    name:'Improviso (Jury-Rig)',     base:25,   prog:5,    bonus:'Criar soluções com material limitado' },
+    ],
+    rogue: [
+      { key:'streetwise', name:'Streetwise',              base:20,   prog:4,    bonus:'Ler ruas, contatos, mercado negro' },
+      { key:'pickpocket', name:'Bater Carteira',          base:20,   prog:5,    bonus:'Furtar objetos sem ser notado' },
+      { key:'intimidate', name:'Intimidação',             base:30,   prog:5,    bonus:'Coagir por ameaça ou presença' },
+      { key:'persuade',   name:'Persuadir',               base:30,   prog:5,    bonus:'Convencer sem coerção' },
+      { key:'barter',     name:'Negociar / Barganhar',    base:30,   prog:5,    bonus:'+10% em trocas pós-Wave' },
+      { key:'prowl_r',    name:'Prowl (Malandragem)',     base:25,   prog:5,    bonus:'Movimento furtivo urbano' },
+    ],
+    wilderness: [
+      { key:'wild_surv',  name:'Wilderness Survival',     base:30,   prog:5,    bonus:'Sobreviver sem recursos urbanos' },
+      { key:'hunting',    name:'Caça',                    base:30,   prog:5,    bonus:'Abater animais silenciosamente' },
+      { key:'tracking',   name:'Rastreamento',            base:25,   prog:5,    bonus:'Seguir rastros de humanos/animais' },
+      { key:'trapping',   name:'Armadilhas',              base:20,   prog:5,    bonus:'Montar e identificar armadilhas' },
+      { key:'fishing',    name:'Pescar',                  base:35,   prog:5,    bonus:'Obter alimento de rios/mar' },
+      { key:'nav_stars',  name:'Navegação Natural',       base:30,   prog:5,    bonus:'Orientação por estrelas/sol/flora' },
+    ],
+  };
+
+  // ============================================================
+  // O.C.C. DATABASE
+  // ============================================================
+  const OCCS = {
+    police: {
+      name:'Police Officer', nameP:'Policial',
+      desc:'Patrulheiro ou detetive. Tinha a pistola de serviço e o treinamento básico. Perdeu a cadeia de comando, mas os reflexos ficaram.',
+      hpBonus:'+6', sdcBonus:25,
+      skills:['WP Pistola','Hand to Hand Basic','Dirigir','Primeiros Socorros','Interrogatório'],
+      equipment:['Pistola 9mm (1 pente, 15 balas)','Cassetete','Algemas','Uniforme (sem colete)'],
+      bonus:'+1 Strike com pistola de serviço · civis assustados obedecem automaticamente · identifica comportamento criminal instintivamente',
+      weakness:'Instinto de proteger civis — save ME alvo 14 para abandonar alguém em perigo real',
+      themes:'ordem perdida, culpa por não ter evitado, autoridade sem sistema',
+      relatedCats:['militar','espionagem','fisica','comunicacao'],
+    },
+    soldier: {
+      name:'Soldier', nameP:'Soldado',
+      desc:'Militar ativo ou veterano recente. Estava de folga quando a Wave chegou. Sem o pelotão, sem ordens — só o treinamento.',
+      hpBonus:'+8', sdcBonus:28,
+      skills:['WP Pistola','WP Rifle','Hand to Hand Military','Rádio Básico','Navegação Terrestre'],
+      equipment:['Pistola pessoal (1 pente, 8 balas)','Faca de combate','Botas e roupa civil','Cantil'],
+      bonus:'+1 Iniciativa · +1 Strike com armas de fogo · pode treinar NPCs (+5% perícia de combate por semana)',
+      weakness:'Instinto de hierarquia — sem líder claro no grupo, -1 ME saves por sessão (cumulativo)',
+      themes:'cadeia de comando fantasma, lealdade a companheiros, dificuldade com caos civil',
+      relatedCats:['militar','fisica','comunicacao','wilderness'],
+    },
+    firefighter: {
+      name:'Firefighter', nameP:'Bombeiro',
+      desc:'Saiu com o que tinha: o machado, o capacete, os reflexos treinados para entrar onde todos saem correndo.',
+      hpBonus:'+6', sdcBonus:26,
+      skills:['Resgate','Atletismo','Primeiros Socorros','Dirigir (veículos pesados)','Rappel'],
+      equipment:['Machado de bombeiro (2d6+PS)','Capacete (AR 10 cabeça)','Luvas resistentes','Sem arma de fogo'],
+      bonus:'Melhor melee inicial · +20% resgate/extração · imune a pânico em incêndio e colapso estrutural',
+      weakness:'Compelido a responder a gritos — save ME 14 para ignorar; equipamento pesado -10% Prowl',
+      themes:'herói involuntário, estruturas como labirinto familiar, carregar quem não consegue',
+      relatedCats:['fisica','tecnica','medica','wilderness'],
+    },
+    scavenger: {
+      name:'Scavenger', nameP:'Catador',
+      desc:'Sabia onde olhar, como abrir o que estava trancado, o que valia e o que era lixo.',
+      hpBonus:'+2', sdcBonus:18,
+      skills:['Arrombamento (55%)','Streetwise','Procurar urbano (65%)','Dirigir','Mecânica Básica'],
+      equipment:['Pé de cabra (1d8+PS)','Mochila grande','Kit de gazua','Lanterna + 2 pilhas','Canivete'],
+      bonus:'Buscas levam metade do tempo · percebe se local já foi vasculhado · +20% Procurar urbano',
+      weakness:'Sem arma de fogo inicial · hoarding compulsivo — save IQ 12 para descartar item útil',
+      themes:'pragmatismo puro, memória afetiva em objetos, ética situacional sobre propriedade',
+      relatedCats:['tecnica','rogue','fisica','piloto'],
+    },
+    survivalist: {
+      name:'Survivalist', nameP:'Caçador',
+      desc:'Rural de nascença ou prepper convicto. A Wave não o surpreendeu — ele já esperava algo assim.',
+      hpBonus:'+5', sdcBonus:22,
+      skills:['Wilderness Survival (70%)','Caça','Rastreamento','WP Rifle','Identificar Plantas'],
+      equipment:['Rifle de caça .308 (5 balas)','Faca de mato','Mochila básica + bivaque','Cantil'],
+      bonus:'+15% Survival natural · movimento completamente silencioso ao ar livre',
+      weakness:'-20% todas perícias em ambiente urbano denso · -1 Strike desarmado',
+      themes:'autoconfiança real, desconforto em cidades, ética de caçador sobre desperdício',
+      relatedCats:['wilderness','fisica','domestica','militar'],
+    },
+    doctor: {
+      name:'Doctor', nameP:'Médico / Paramédico',
+      desc:'Hospital, UPA ou SAMU. A bolsa tinha suprimentos. As mãos sabiam o que fazer.',
+      hpBonus:'+0', sdcBonus:8,
+      skills:['Primeiros Socorros (75%)','Cirurgia (50%)','Diagnóstico','Farmacologia','Biologia'],
+      equipment:['Bolsa médica completa (6 tratamentos)','Bisturi (1d4+PS)','Luvas e máscaras','Sem arma de fogo'],
+      bonus:'Primeiros Socorros cura 2d6 HP · pode realizar cirurgia de campo · atrasa infecção zumbi (+1d6 horas por tratamento)',
+      weakness:'SDC mais baixo do jogo · save ME 13 para deixar alguém ferido sem tratamento',
+      themes:'triage impossível, linha tênue entre curar e desperdiçar recursos',
+      relatedCats:['medica','tecnica','domestica','espionagem'],
+    },
+    mechanic: {
+      name:'Mechanic', nameP:'Mecânico / Engenheiro',
+      desc:'Não tinha arma — tinha ferramentas. Com ferramentas certas, qualquer coisa pode ser barricada ou arma.',
+      hpBonus:'+3', sdcBonus:20,
+      skills:['Mecânica (65%)','Elétrica (50%)','Improviso','Dirigir','Solda'],
+      equipment:['Caixa de ferramentas (chave inglesa 1d6+PS)','Fita silver e isolante','Sem arma de fogo'],
+      bonus:'Reforça porta/barricada +50% SDC em 10 min · modifica veículos · fabrica arma improvisada (1d8, 1 hora)',
+      weakness:'Ferramentas pesadas -10% Prowl com kit · sem arma de fogo inicial',
+      themes:'pensamento em sistemas, frustração com desperdício, orgulho no que fabrica',
+      relatedCats:['tecnica','fisica','piloto','militar'],
+    },
+    journalist: {
+      name:'Journalist', nameP:'Jornalista',
+      desc:'Sabia falar com qualquer pessoa e entrar em qualquer lugar com um bom pretexto.',
+      hpBonus:'+0', sdcBonus:12,
+      skills:['Persuadir','Pesquisa','Streetwise','Dirigir','Disfarce'],
+      equipment:['Câmera','Bloco de notas','Canivete','Crachá de imprensa','Carro alugado'],
+      bonus:'NPCs revelam info que não contariam a outros · +15% perícias sociais · crachá ainda funciona com militares (40%)',
+      weakness:'-1 Strike e -1 Parry com qualquer arma · compulsão de documentar (save IQ 11)',
+      themes:'testemunha compulsiva, rede de contatos em colapso, busca pela narrativa',
+      relatedCats:['espionagem','comunicacao','tecnica','rogue'],
+    },
+    student: {
+      name:'Student', nameP:'Estudante',
+      desc:'Não tinha quase nada — mas aprende rápido e se adapta mais rápido ainda.',
+      hpBonus:'+0', sdcBonus:10,
+      skills:['Escolha livre (qualquer 5 perícias)'],
+      equipment:['Mochila resistente (grande)','Barras de cereal (3 dias)','Canivete ou objeto doméstico','Sem arma de fogo'],
+      bonus:'+3% a TODAS perícias por nível · +150 XP por nível · sem penalidade ao usar perícias de outras OCCs · +1 perícia extra por nível',
+      weakness:'Menor equipamento do jogo · save ME 12 ao perder alguém próximo (trauma não processado)',
+      themes:'vida interrompida antes de começar, aprendizado acelerado e brutal',
+      relatedCats:['fisica','armas','comunicacao','domestica','espionagem','medica','militar','piloto','tecnica','rogue','wilderness'],
+    },
+    thug: {
+      name:'Thug', nameP:'Criminoso',
+      desc:'Sabia como a cidade realmente funcionava, onde ficavam as armas não registradas, quem se podia corromper.',
+      hpBonus:'+4', sdcBonus:22,
+      skills:['Streetwise (65%)','Intimidação','Brawling','Prowl','Arrombamento'],
+      equipment:['Faca tática','Pistola ilegal (3 balas)','Roupa civil neutra','Carro roubado (talvez)'],
+      bonus:'+2 Intimidação · rede de mercado negro (+30% achar armas) · +1 APM em combate desarmado',
+      weakness:'-20% social com militares/policiais NPCs · grupos desconfiam sem razão aparente',
+      themes:'hierarquia pela força, desconfiança como segunda natureza, lealdade extremamente seletiva',
+      relatedCats:['rogue','fisica','piloto','espionagem'],
+    },
+    reanimator: {
+      name:'Reanimator', nameP:'Reanimador',
+      desc:'Os zumbis o ignoram às vezes. Sente hordas próximas. Sonha com eles. Não entende — e isso o aterra.',
+      hpBonus:'+0', sdcBonus:10,
+      skills:['Lore: Mortos-vivos','Observação','Primeiros Socorros Básico','Ocultismo','Pesquisa'],
+      equipment:['Caderno com observações sobre zumbis','Objeto pessoal estranho (talismã)','Faca'],
+      bonus:'Detecta hordas a 300m (único) · Pattern Zombies hesitam 1 round · GM dá pistas via sonhos',
+      weakness:'Grupos desconfiam (-15% social até confiança estabelecida) · atração mútua com zumbis',
+      themes:'isolamento pelo que é diferente, obsessão por entender o incompreensível',
+      relatedCats:['medica','tecnica','wilderness','espionagem'],
+    },
+    deathCultist: {
+      name:'Death Cultist', nameP:'Cultista da Morte',
+      desc:'Vê a Wave como purificação. Acredita com uma convicção que assusta tanto os vivos quanto os mortos.',
+      hpBonus:'+2', sdcBonus:18,
+      skills:['Oratória','Doutrinação','Ocultismo','Performance','WP Improvisado'],
+      equipment:['Símbolo ritual','Pistola velha (2 balas)','Vestes marcadas','Texto doutrinário manuscrito'],
+      bonus:'Imune a HF de zumbis · +20% Persuasão com pessoas desesperadas · 1 seguidor NPC a cada 3 sessões',
+      weakness:'Racionais salvam ME 12 para não desconfiar ativamente · ME 16 para agir contra a doutrina',
+      themes:'certeza inabalável como escudo e prisão, recrutamento como compulsão',
+      relatedCats:['comunicacao','espionagem','domestica','fisica'],
+    },
+  };
+
+  // ============================================================
+  // STATE
+  // ============================================================
+  const state = {
+    attrs: null,
+    occ: null,
+    rolling: false,
+    selectedRelated: [],   // skill keys
+    selectedSecondary: [], // skill keys
+    activeCatRelated: null,
+    activeCatSecondary: null,
+  };
+
+  const RELATED_MAX = 3;
+  const SECONDARY_MAX = 2;
+
+  // ============================================================
+  // ATTR HELPERS
+  // ============================================================
+  function rollD6() { return Math.floor(Math.random() * 6) + 1; }
+
+  function rollAttribute() {
+    let total = rollD6() + rollD6() + rollD6();
+    if (total >= 16) {
+      let extra = rollD6();
+      total += extra;
+      while (extra === 6) { extra = rollD6(); total += extra; }
+    }
+    return total;
+  }
+
+  function getBonus(key, v) {
+    if (v < 16 && key !== 'IQ' && key !== 'Spd' && key !== 'LCK') return '';
+    switch (key) {
+      case 'PS':
+        if (v >= 24) return '+6 dano'; if (v >= 22) return '+5 dano';
+        if (v >= 20) return '+4 dano'; if (v >= 18) return '+3 dano';
+        if (v >= 17) return '+2 dano'; if (v >= 16) return '+1 dano'; return '';
+      case 'PP':
+        if (v >= 24) return '+6 atk/def'; if (v >= 22) return '+5 atk/def';
+        if (v >= 20) return '+4 atk/def'; if (v >= 18) return '+3 atk/def';
+        if (v >= 17) return '+2 atk/def'; if (v >= 16) return '+1 atk/def'; return '';
+      case 'PE':
+        if (v >= 24) return '+20% coma·+3 mag'; if (v >= 22) return '+18% coma·+2 mag';
+        if (v >= 20) return '+14% coma·+2 mag'; if (v >= 18) return '+10% coma·+1 mag';
+        if (v >= 17) return '+8% coma·+1 mag';  if (v >= 16) return '+6% coma·+1 mag'; return '';
+      case 'ME':
+        if (v >= 22) return '+3 vs psiônico'; if (v >= 18) return '+2 vs psiônico';
+        if (v >= 16) return '+1 vs psiônico'; return '';
+      case 'MA':
+        if (v >= 22) return '70% confiança'; if (v >= 20) return '65% confiança';
+        if (v >= 18) return '60% confiança'; if (v >= 17) return '55% confiança';
+        if (v >= 16) return '50% confiança'; return '';
+      case 'IQ':
+        return v >= 17 ? `+${v - 10}% perícias` : '';
+      case 'Spd':
+        return `${v * 20} pés/round`;
+      case 'LCK': {
+        const pts = Math.floor(v / 4);
+        return `${pts} pts/sessão`;
+      }
+    }
+    return '';
+  }
+
+  // ============================================================
+  // RENDER ATTRS
+  // ============================================================
+  function renderAttrGrid() {
+    const grid = document.getElementById('attrGrid');
+    grid.innerHTML = ATTRIBUTES.map(a => {
+      const v = state.attrs ? state.attrs[a.key] : null;
+      const exceptional = v && v >= 18;
+      const bonus = v ? getBonus(a.key, v) : '';
+      return `
+        <div class="attr-cell">
+          <div class="key">${a.key} · ${a.name}</div>
+          <div class="value ${exceptional ? 'exceptional' : ''}">${v ?? '—'}</div>
+          <div class="desc">${a.desc}</div>
+          <div class="bonus">${bonus}</div>
+        </div>`;
+    }).join('');
+  }
+
+  // ============================================================
+  // RENDER OCCs
+  // ============================================================
+  function renderOccGrid() {
+    const grid = document.getElementById('occGrid');
+    grid.innerHTML = Object.entries(OCCS).map(([key, occ]) => `
+      <button class="occ-option ${state.occ === key ? 'selected' : ''}" data-occ="${key}">
+        <span class="check">${state.occ === key ? '◼' : '◻'}</span>
+        <span class="name-en">${occ.name}</span>
+        <span class="name-pt">${occ.nameP}</span>
+      </button>`).join('');
+    grid.querySelectorAll('.occ-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.occ = btn.dataset.occ;
+        // Reset skill selections when OCC changes
+        state.selectedRelated = [];
+        state.selectedSecondary = [];
+        state.activeCatRelated = null;
+        state.activeCatSecondary = null;
+        renderOccGrid();
+        renderOccDetail();
+        updateDerived();
+        renderSkillSection();
+        updateStoryBtn();
+      });
+    });
+  }
+
+  function renderOccDetail() {
+    const el = document.getElementById('occDetail');
+    if (!state.occ) { el.classList.remove('active'); el.innerHTML = ''; return; }
+    const occ = OCCS[state.occ];
+    el.classList.add('active');
+    el.innerHTML = `
+      <h3>${occ.name.toUpperCase()} · ${occ.nameP}</h3>
+      <div class="desc">${occ.desc}</div>
+      <div class="sub-block">
+        <span class="sub-label">VANTAGEM ÚNICA</span>
+        <div class="sub-content">${occ.bonus}</div>
+      </div>
+      <div class="sub-block">
+        <span class="sub-label">FRAQUEZA MECÂNICA</span>
+        <div class="sub-content" style="color:var(--stamp-red)">${occ.weakness}</div>
+      </div>
+      <div class="sub-block">
+        <span class="sub-label">PERÍCIAS FIXAS DE CLASSE (5)</span>
+        <div class="sub-content">${occ.skills.join(' · ')}</div>
+      </div>
+      <div class="sub-block">
+        <span class="sub-label">EQUIPAMENTO INICIAL</span>
+        <div class="sub-content">${occ.equipment.join(' · ')}</div>
+      </div>
+      <div class="sub-block">
+        <span class="sub-label">TEMAS NARRATIVOS</span>
+        <div class="sub-content"><em>${occ.themes}</em></div>
+      </div>
+      <div class="sub-block">
+        <span class="sub-label">STATUS NÍVEL 1</span>
+        <div class="sub-content">HP: PE + 1d6 ${occ.hpBonus} · S.D.C. base: ${occ.sdcBonus}</div>
+      </div>`;
+  }
+
+  // ============================================================
+  // DERIVED STATS
+  // ============================================================
+  function updateDerived() {
+    if (!state.attrs) return;
+    document.getElementById('derivedSection').style.display = 'block';
+    const pe = state.attrs.PE, spd = state.attrs.Spd, lck = state.attrs.LCK;
+    let hp = pe + Math.floor(Math.random() * 6) + 1;
+    let sdc = 10;
+    if (state.occ) {
+      const occ = OCCS[state.occ];
+      hp += parseInt(occ.hpBonus.replace('+',''), 10) || 0;
+      sdc = occ.sdcBonus;
+    }
+    document.getElementById('hpVal').textContent = hp;
+    document.getElementById('sdcVal').textContent = sdc;
+    document.getElementById('spdVal').textContent = `${spd * 20} ft`;
+    document.getElementById('lckVal').textContent = `${Math.floor(lck / 4)} pts`;
+  }
+
+  // ============================================================
+  // SKILL SELECTION
+  // ============================================================
+
+  // Returns all skill keys already in OCC fixed skills (to disable duplicates)
+  function getOccSkillNames() {
+    if (!state.occ) return [];
+    return OCCS[state.occ].skills.map(s => s.toLowerCase());
+  }
+
+  function isAlreadyInOcc(skill) {
+    const names = getOccSkillNames();
+    return names.some(n => n.includes(skill.name.toLowerCase().split(' ')[0]));
+  }
+
+  function isSkillSelected(key, pool) {
+    return pool.includes(key);
+  }
+
+  function renderSkillSection() {
+    const section = document.getElementById('skillSection');
+    if (!state.occ) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+
+    const occ = OCCS[state.occ];
+    renderSkillPicker('related', occ.relatedCats, state.selectedRelated, RELATED_MAX, state.activeCatRelated);
+    renderSkillPicker('secondary', Object.keys(SKILL_CATS), state.selectedSecondary, SECONDARY_MAX, state.activeCatSecondary);
+  }
+
+  function renderSkillPicker(type, allowedCats, selected, max, activeCat) {
+    const catsEl = document.getElementById(`${type}Cats`);
+    const listEl = document.getElementById(`${type}List`);
+    const countEl = document.getElementById(`${type}Count`);
+    const summaryEl = document.getElementById(`${type}Summary`);
+
+    // Counter
+    const n = selected.length;
+    countEl.textContent = `${n} / ${max}`;
+    countEl.className = 'skill-count' + (n === max ? ' complete' : n > max ? ' over' : '');
+
+    // Category tabs
+    catsEl.innerHTML = allowedCats.map(cat => `
+      <button class="cat-btn ${activeCat === cat ? 'active' : ''}" data-cat="${cat}" data-type="${type}">
+        ${SKILL_CATS[cat].label}
+      </button>`).join('');
+    catsEl.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (type === 'related') state.activeCatRelated = btn.dataset.cat;
+        else state.activeCatSecondary = btn.dataset.cat;
+        renderSkillPicker(type, allowedCats, selected, max,
+          type === 'related' ? state.activeCatRelated : state.activeCatSecondary);
+      });
+    });
+
+    // Skill list
+    if (!activeCat) {
+      listEl.innerHTML = '<div style="padding:12px 14px;font-size:13px;color:var(--ink-soft);font-style:italic;">Selecione uma categoria acima.</div>';
+    } else {
+      const skills = SKILLS[activeCat] || [];
+      if (skills.length === 0) {
+        listEl.innerHTML = '<div style="padding:12px 14px;">Sem perícias nesta categoria.</div>';
+      } else {
+        listEl.innerHTML = skills.map(sk => {
+          const checked = isSkillSelected(sk.key, selected);
+          const alreadyOcc = isAlreadyInOcc(sk);
+          const disabled = alreadyOcc || (!checked && selected.length >= max);
+          const baseTxt = sk.base !== null ? `<span class="base-pct">${sk.base}%</span> +${sk.prog}%/nível` : '<span class="base-pct">passivo</span>';
+          return `
+            <div class="skill-item ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}"
+                 data-key="${sk.key}" data-type="${type}" data-cat="${activeCat}">
+              <span class="skill-checkbox">${checked ? '◼' : '◻'}</span>
+              <div class="skill-info">
+                <div class="skill-name">${sk.name}</div>
+                <div class="skill-meta">${baseTxt} · ${sk.bonus}${alreadyOcc ? ' <em>— já inclusa na classe</em>' : ''}</div>
+              </div>
+            </div>`;
+        }).join('');
+
+        listEl.querySelectorAll('.skill-item:not(.disabled)').forEach(item => {
+          item.addEventListener('click', () => {
+            const key = item.dataset.key;
+            const pool = type === 'related' ? state.selectedRelated : state.selectedSecondary;
+            const idx = pool.indexOf(key);
+            if (idx >= 0) pool.splice(idx, 1);
+            else if (pool.length < max) pool.push(key);
+            renderSkillPicker(type, allowedCats, pool, max,
+              type === 'related' ? state.activeCatRelated : state.activeCatSecondary);
+            updateStoryBtn();
+          });
+        });
+      }
+    }
+
+    // Summary of selected
+    if (selected.length > 0) {
+      const names = selected.map(key => {
+        for (const cat of Object.values(SKILLS)) {
+          const sk = cat.find(s => s.key === key);
+          if (sk) return sk.name;
+        }
+        return key;
+      });
+      summaryEl.classList.add('visible');
+      summaryEl.innerHTML = `<strong>${type === 'related' ? 'RELACIONADAS SELECIONADAS' : 'SECUNDÁRIAS SELECIONADAS'}</strong>${names.join(' · ')}`;
+    } else {
+      summaryEl.classList.remove('visible');
+    }
+  }
+
+  function getAllSelectedSkillNames() {
+    const all = [...state.selectedRelated, ...state.selectedSecondary];
+    return all.map(key => {
+      for (const cat of Object.values(SKILLS)) {
+        const sk = cat.find(s => s.key === key);
+        if (sk) return `${sk.name}${sk.base !== null ? ` (${sk.base}%)` : ' (passivo)'}`;
+      }
+      return key;
+    });
+  }
+
+  // ============================================================
+  // STORY BUTTON GATE
+  // ============================================================
+  function updateStoryBtn() {
+    const btn = document.getElementById('storyBtn');
+    const ready = state.attrs && state.occ
+      && state.selectedRelated.length === RELATED_MAX
+      && state.selectedSecondary.length === SECONDARY_MAX;
+    btn.disabled = !ready;
+  }
+
+  // ============================================================
+  // ROLL
+  // ============================================================
+  function doRoll() {
+    if (state.rolling) return;
+    state.rolling = true;
+    const cells = document.querySelectorAll('.attr-cell .value');
+    let ticks = 0;
+    const interval = setInterval(() => {
+      cells.forEach(c => c.textContent = Math.floor(Math.random() * 18) + 3);
+      ticks++;
+      if (ticks >= 8) {
+        clearInterval(interval);
+        state.attrs = {};
+        ATTRIBUTES.forEach(a => { state.attrs[a.key] = rollAttribute(); });
+        renderAttrGrid();
+        updateDerived();
+        updateStoryBtn();
+        document.getElementById('rerollBtn').disabled = false;
+        state.rolling = false;
+      }
+    }, 60);
+  }
+
+  // ============================================================
+  // BACKSTORY (Claude API)
+  // ============================================================
+  function getNotableStats() {
+    const strengths = [], weaknesses = [];
+    Object.entries(state.attrs).forEach(([k, v]) => {
+      const name = ATTRIBUTES.find(a => a.key === k).name;
+      if (v >= 18) strengths.push(`${name} ${v}`);
+      if (v <= 8) weaknesses.push(`${name} ${v}`);
+    });
+    return { strengths, weaknesses };
+  }
+
+  async function generateStory() {
+    const btn = document.getElementById('storyBtn');
+    const output = document.getElementById('storyOutput');
+    const errEl = document.getElementById('storyError');
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    output.innerHTML = '<span class="loading">PROCESSANDO REGISTRO</span>';
+
+    const name = document.getElementById('charName').value.trim() || 'Sobrevivente sem nome';
+    const occ = OCCS[state.occ];
+    const { strengths, weaknesses } = getNotableStats();
+    const attrLine = ATTRIBUTES.map(a => `${a.key}=${state.attrs[a.key]}`).join(', ');
+    const lckPts = Math.floor(state.attrs.LCK / 4);
+    const allSkills = [...occ.skills, ...getAllSelectedSkillNames()];
+
+    const prompt = `Você é mestre de RPG escrevendo o histórico de fundo de um personagem para Dead Reign (Palladium Books), apocalipse zumbi após evento chamado "A Wave".
+
+Escreva 3 a 4 parágrafos curtos cobrindo:
+1. Vida antes da Wave (profissão, contexto concreto)
+2. O momento em que percebeu que o mundo havia acabado
+3. Como sobreviveu até agora (eventos-chave, perdas, ganhos)
+4. Motivação atual
+
+Personagem:
+- Nome: ${name}
+- O.C.C.: ${occ.name} (${occ.nameP}) — ${occ.desc}
+- Equipamento inicial: ${occ.equipment.join(', ')}
+- Perícias totais: ${allSkills.join(', ')}
+- Atributos: ${attrLine}
+- Sorte: LCK ${state.attrs.LCK} = ${lckPts} pts/sessão ${lckPts >= 4 ? '(pessoa visivelmente sortuda)' : lckPts <= 1 ? '(azar crônico)' : '(sorte comum)'}
+${strengths.length ? `- Destaques positivos: ${strengths.join('; ')}` : ''}
+${weaknesses.length ? `- Destaques negativos: ${weaknesses.join('; ')}` : ''}
+- Fraqueza da classe: ${occ.weakness}
+- Temas: ${occ.themes}
+
+Regras de tom:
+- Português brasileiro, sóbrio, realista. Sem melodrama exagerado.
+- Equipamento = o que a pessoa LITERALMENTE tinha no dia a dia. Sem kit tático além do listado.
+- As perícias devem aparecer naturalmente na história (ex: se tem Carpintaria secundária, talvez trabalhasse com isso; se tem Idioma, talvez tenha passado tempo no exterior).
+- Nada sobrenatural exceto para Reanimador e Cultista.
+- Coerência com atributos: PE baixo = frágil; MA alto = carismático; LCK alto = escapa por sorte.
+- 3-4 parágrafos. Sem títulos. Sem listas. Apenas prosa.
+
+Comece direto pela história.`;
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{ role: "user", content: prompt }],
+        })
+      });
+      if (!response.ok) throw new Error(`API retornou ${response.status}`);
+      const data = await response.json();
+      const storyText = data.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+      output.textContent = storyText;
+      showShareLink(storyText);
+    } catch (err) {
+      output.innerHTML = '';
+      errEl.textContent = `⚠ FALHA NA TRANSMISSÃO: ${err.message}. Tente novamente.`;
+      errEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // SHARE LINK
+  // ============================================================
+  function encodeCharacter(backstory) {
+    const occ = OCCS[state.occ];
+    const data = {
+      n: document.getElementById('charName').value.trim() || 'Sobrevivente',
+      o: state.occ,
+      a: state.attrs,
+      hp: parseInt(document.getElementById('hpVal').textContent) || 0,
+      sdc: parseInt(document.getElementById('sdcVal').textContent) || 0,
+      r: state.selectedRelated,
+      s: state.selectedSecondary,
+      bg: backstory || ''
+    };
+    return LZString.compressToEncodedURIComponent(JSON.stringify(data));
+  }
+
+  function showShareLink(backstory) {
+    const encoded = encodeCharacter(backstory);
+    const url = `${window.location.origin}${window.location.pathname}#${encoded}`;
+    document.getElementById('linkUrl').textContent = url;
+    document.getElementById('shareSection').classList.add('visible');
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = document.getElementById('copyLinkBtn');
+        btn.textContent = '✓ COPIADO';
+        setTimeout(() => { btn.textContent = '⎘ COPIAR'; }, 2000);
+      });
+    });
+  }
+
+  // ============================================================
+  // VIEW MODE
+  // ============================================================
+  function getSkillDisplay(key) {
+    for (const [cat, list] of Object.entries(SKILLS)) {
+      const sk = list.find(s => s.key === key);
+      if (sk) return sk;
+    }
+    return null;
+  }
+
+  function renderViewMode(data) {
+    document.getElementById('creationMode').style.display = 'none';
+    const vm = document.getElementById('viewMode');
+    vm.style.display = 'block';
+
+    const occ = OCCS[data.o] || {};
+    const lckPts = Math.floor((data.a.LCK || 0) / 4);
+    const spdFt  = (data.a.Spd || 0) * 20;
+
+    // Build skill rows
+    function skillRow(key, tag) {
+      const sk = getSkillDisplay(key);
+      if (!sk) return '';
+      const pct = sk.base !== null
+        ? `<span class="sp">${sk.base}%</span><span class="st">+${sk.prog}%/nv</span>`
+        : `<span class="sp" style="color:var(--ink-soft)">passivo</span>`;
+      return `<div class="vm-skill"><span class="sn">${sk.name} <em style="font-size:10px;color:var(--ink-soft)">[${tag}]</em></span>${pct}</div>`;
+    }
+
+    // Fixed OCC skills
+    const fixedRows = (occ.skills || []).map(s =>
+      `<div class="vm-skill"><span class="sn">${s} <em style="font-size:10px;color:var(--ink-soft)">[classe]</em></span><span class="sp" style="color:var(--ink-soft)">—</span></div>`
+    ).join('');
+    const relRows = (data.r || []).map(k => skillRow(k, 'rel')).join('');
+    const secRows = (data.s || []).map(k => skillRow(k, 'sec')).join('');
+
+    // Combat bonuses
+    const ppBonus = getBonus('PP', data.a.PP);
+    const psBonus = getBonus('PS', data.a.PS);
+    const meBonus = getBonus('ME', data.a.ME);
+
+    // Saves
+    const peBonus = getBonus('PE', data.a.PE);
+    const peBonusNum = peBonus ? parseInt(peBonus.match(/\d+/)?.[0] || 0) : 0;
+
+    vm.innerHTML = `
+      <div class="classified-bar">
+        <span style="font-family:'Stardos Stencil',sans-serif;font-size:11px;letter-spacing:.15em;color:var(--stamp-red)">⚠ CLASSIFICADO — NÍVEL 4</span>
+        <span style="font-family:'Stardos Stencil',sans-serif;font-size:11px;letter-spacing:.15em;color:var(--ink-soft)">DR-001 · FICHA DE PERSONAGEM</span>
+      </div>
+
+      <div class="vm-header">
+        <h1>DEAD REIGN</h1>
+        <div class="vm-name">${data.n}</div>
+        <div class="vm-occ">${(occ.name || data.o).toUpperCase()} · ${occ.nameP || ''} · NÍVEL 1</div>
+      </div>
+
+      <div class="vm-section">
+        <span class="vm-label">// ATRIBUTOS PRIMÁRIOS</span>
+        <div class="vm-attr-grid">
+          ${ATTRIBUTES.map(a => {
+            const v = data.a[a.key] || 0;
+            const b = getBonus(a.key, v);
+            return `<div class="vm-attr">
+              <div class="ak">${a.key}</div>
+              <div class="av ${v >= 18 ? 'ex' : ''}">${v}</div>
+              <div class="ab">${b}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="vm-section">
+        <span class="vm-label">// STATUS DERIVADOS — NÍVEL 1</span>
+        <div class="vm-derived">
+          <div class="vm-stat"><div class="sl">HIT POINTS</div><div class="sv">${data.hp}</div></div>
+          <div class="vm-stat"><div class="sl">S.D.C.</div><div class="sv">${data.sdc}</div></div>
+          <div class="vm-stat"><div class="sl">SORTE / SESSÃO</div><div class="sv">${lckPts} pts</div></div>
+          <div class="vm-stat"><div class="sl">MOVIMENTO</div><div class="sv">${spdFt} ft</div></div>
+        </div>
+      </div>
+
+      <div class="vm-section">
+        <span class="vm-label">// PERÍCIAS COMPLETAS (${(occ.skills||[]).length + (data.r||[]).length + (data.s||[]).length} total)</span>
+        <div class="vm-skills">${fixedRows}${relRows}${secRows}</div>
+      </div>
+
+      <div class="vm-section">
+        <span class="vm-label">// EQUIPAMENTO INICIAL</span>
+        <div class="vm-equip">${(occ.equipment || []).map(e => `<div class="vm-item">${e}</div>`).join('')}</div>
+      </div>
+
+      <div class="vm-section">
+        <span class="vm-label">// REFERÊNCIA DE COMBATE</span>
+        <div class="vm-combat">
+          <div class="vm-combat-cell"><span class="cl">APM</span><span class="cv">2</span></div>
+          <div class="vm-combat-cell"><span class="cl">STRIKE</span><span class="cv">${ppBonus || '+0'}</span></div>
+          <div class="vm-combat-cell"><span class="cl">PARRY / DODGE</span><span class="cv">${ppBonus || '+0'}</span></div>
+          <div class="vm-combat-cell"><span class="cl">DANO MELEE</span><span class="cv">${psBonus || '+0'}</span></div>
+          <div class="vm-combat-cell"><span class="cl">SAVE HF (ME)</span><span class="cv">d20 ${meBonus ? '+' + meBonus.match(/\d+/)[0] : 'puro'}</span></div>
+          <div class="vm-combat-cell"><span class="cl">SAVE INFECÇÃO</span><span class="cv">d20 ${peBonusNum ? '+' + peBonusNum : 'puro'} ≥16</span></div>
+        </div>
+      </div>
+
+      <div class="vm-section">
+        <span class="vm-label">// CLASSE — VANTAGEM E FRAQUEZA</span>
+        <div class="vm-occ-bonus">${occ.bonus || '—'}</div>
+        <div class="vm-weakness">${occ.weakness || '—'}</div>
+      </div>
+
+      ${data.bg ? `<div class="vm-section">
+        <span class="vm-label">// FIELD REPORT — HISTÓRICO</span>
+        <div class="vm-backstory">${data.bg}</div>
+      </div>` : ''}
+
+      <div class="vm-section">
+        <span class="vm-label">// RASTREAMENTO DE SESSÃO</span>
+        <div class="vm-combat">
+          <div class="vm-combat-cell"><span class="cl">HP ATUAL</span><span class="cv" contenteditable="true">${data.hp}</span></div>
+          <div class="vm-combat-cell"><span class="cl">SDC ATUAL</span><span class="cv" contenteditable="true">${data.sdc}</span></div>
+          <div class="vm-combat-cell"><span class="cl">LUCK PTS</span><span class="cv" contenteditable="true">${lckPts}</span></div>
+        </div>
+        <div style="font-size:11px;color:var(--ink-soft);margin-top:8px;font-style:italic;">Campos editáveis durante a sessão — alterações não são salvas.</div>
+      </div>
+
+      <div class="vm-btn-row no-print">
+        <button class="action secondary" onclick="window.location.hash='';location.reload()">↩ NOVO PERSONAGEM</button>
+        <button class="action secondary" onclick="window.print()">⎙ IMPRIMIR</button>
+      </div>
+
+      <div class="footer" style="margin-top:32px;">
+        DEAD REIGN © PALLADIUM BOOKS · FICHA NÃO-OFICIAL · USO DE MESA
+      </div>
+    `;
+  }
+
+  // ============================================================
+  // INIT — detecta hash e decide modo
+  // ============================================================
+  function initApp() {
+    const hash = window.location.hash.slice(1);
+    if (hash && typeof LZString !== 'undefined') {
+      try {
+        const data = JSON.parse(LZString.decompressFromEncodedURIComponent(hash));
+        if (data && data.o && data.a) {
+          renderViewMode(data);
+          return; // para aqui — não inicializa modo criação
+        }
+      } catch(e) {
+        console.warn('Hash inválido, carregando modo criação.', e);
+      }
+    }
+    // Modo criação normal
+    renderAttrGrid();
+    renderOccGrid();
+    document.getElementById('rollBtn').addEventListener('click', doRoll);
+    document.getElementById('rerollBtn').addEventListener('click', doRoll);
+    document.getElementById('storyBtn').addEventListener('click', generateStory);
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+  }
+
+  initApp();
+
+</script>
+
+</body>
+</html>
