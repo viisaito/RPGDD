@@ -505,68 +505,22 @@
     margin-bottom: 4px;
   }
 
-  /* ---- API Key panel ---- */
-  .apikey-panel {
-    background: var(--ink);
-    color: var(--paper);
-    padding: 16px 20px;
-    margin-bottom: 24px;
-    border-left: 4px solid var(--stamp-red);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .apikey-panel.hidden { display: none; }
-  .apikey-title {
-    font-family: 'Stardos Stencil', sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    color: var(--stamp-red);
-  }
-  .apikey-desc {
-    font-size: 12px;
-    color: rgba(232,223,200,0.7);
-    line-height: 1.5;
-  }
-  .apikey-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .apikey-input {
-    flex: 1;
-    min-width: 200px;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.2);
-    color: var(--paper);
-    padding: 8px 12px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
+  /* ---- Backstory textarea ---- */
+  .backstory-input {
+    width: 100%;
+    min-height: 120px;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid var(--rule);
+    padding: 14px 16px;
+    font-family: 'Special Elite', monospace;
+    font-size: 14px;
+    color: var(--ink);
+    resize: vertical;
     outline: none;
+    line-height: 1.6;
   }
-  .apikey-input:focus { border-color: var(--stamp-red); }
-  .apikey-status {
-    font-size: 11px;
-    font-family: 'JetBrains Mono', monospace;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 4px;
-  }
-  .apikey-status.ok { color: #8bc34a; }
-  .apikey-status.missing { color: var(--stamp-red); }
-  .apikey-toggle {
-    font-family: 'Stardos Stencil', sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    background: transparent;
-    border: 1px solid rgba(255,255,255,0.3);
-    color: rgba(232,223,200,0.6);
-    padding: 4px 10px;
-    cursor: pointer;
-    align-self: flex-start;
-  }
-  .apikey-toggle:hover { border-color: var(--stamp-red); color: var(--paper); }
+  .backstory-input:focus { border-color: var(--ink); }
+  .backstory-input::placeholder { color: var(--ink-soft); opacity: 0.6; font-style: italic; }
 
   /* ---- Share / Link box ---- */
   .share-section { margin-top: 20px; display: none; }
@@ -816,19 +770,6 @@
     <span class="right">FORMULÁRIO DR-001 / REV. 2010</span>
   </div>
 
-  <!-- API KEY PANEL -->
-  <div class="apikey-panel" id="apikeyPanel">
-    <div class="apikey-title">// TRANSMISSÃO SEGURA — CHAVE DE API</div>
-    <div class="apikey-desc">
-      O gerador de histórico usa a API da Anthropic. Informe sua chave pessoal (sk-ant-...) — ela é salva <strong>apenas no seu browser</strong>, nunca no código ou servidor.
-      Obtenha a sua em <strong>console.anthropic.com</strong>.
-    </div>
-    <div class="apikey-row">
-      <input type="password" id="apikeyInput" class="apikey-input" placeholder="sk-ant-api03-...">
-      <button class="action" id="apikeyBtn">▸ SALVAR</button>
-    </div>
-    <div class="apikey-status missing" id="apikeyStatus">● CHAVE NÃO CONFIGURADA — histórico desativado</div>
-  </div>
 
   <div class="title-stamp">
     <h1>DEAD REIGN</h1>
@@ -917,15 +858,19 @@
       <div class="selected-summary" id="secondarySummary"></div>
     </div>
   </div>
-  <div class="section">
-    <span class="section-header">// FIELD REPORT — HISTÓRICO</span>
-    <div class="btn-row">
-      <button class="action" id="storyBtn" disabled>▸ GERAR HISTÓRICO</button>
-      <button class="action secondary" id="printBtn">⎙ IMPRIMIR DOSSIÊ</button>
-      <button class="apikey-toggle" id="changeKeyBtn" style="display:none">⚙ ALTERAR CHAVE</button>
+  <!-- HISTÓRICO + LINK -->
+  <div class="section" id="storyLinkSection" style="display:none">
+    <span class="section-header">// FIELD REPORT — HISTÓRICO (opcional)</span>
+    <div style="font-size:12px;color:var(--ink-soft);font-style:italic;margin-bottom:12px;">
+      Escreva o histórico do personagem ou deixe em branco. O jogador pode preencher depois e enviar ao GM.
     </div>
-    <div id="storyError" class="error-msg" style="display:none;"></div>
-    <div class="backstory-output" id="storyOutput"></div>
+    <textarea id="backstoryInput" class="backstory-input"
+      placeholder="Vida antes da Wave, o momento da virada, como sobreviveu até agora..."></textarea>
+
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="action" id="genLinkBtn">▸ GERAR LINK DA FICHA</button>
+      <button class="action secondary" id="printBtn">⎙ IMPRIMIR</button>
+    </div>
 
     <!-- SHARE LINK -->
     <div class="share-section" id="shareSection">
@@ -1317,7 +1262,7 @@
         renderOccDetail();
         updateDerived();
         renderSkillSection();
-        updateStoryBtn();
+        updateShareBtn();
       });
     });
   }
@@ -1463,7 +1408,7 @@
             else if (pool.length < max) pool.push(key);
             renderSkillPicker(type, allowedCats, pool, max,
               type === 'related' ? state.activeCatRelated : state.activeCatSecondary);
-            updateStoryBtn();
+            updateShareBtn();
           });
         });
       }
@@ -1497,180 +1442,21 @@
   }
 
   // ============================================================
-  // STORY BUTTON GATE
+  // LINK GATE — libera após perícias completas
   // ============================================================
-  function updateStoryBtn() {
-    const btn = document.getElementById('storyBtn');
+  function updateShareBtn() {
+    const section = document.getElementById('storyLinkSection');
     const ready = state.attrs && state.occ
       && state.selectedRelated.length === RELATED_MAX
-      && state.selectedSecondary.length === SECONDARY_MAX
-      && getApiKey().startsWith('sk-');
-    btn.disabled = !ready;
+      && state.selectedSecondary.length === SECONDARY_MAX;
+    if (section) section.style.display = ready ? 'block' : 'none';
   }
 
   // ============================================================
-  // ROLL
+  // ENCODE + SHARE LINK
   // ============================================================
-  function doRoll() {
-    if (state.rolling) return;
-    state.rolling = true;
-    const cells = document.querySelectorAll('.attr-cell .value');
-    let ticks = 0;
-    const interval = setInterval(() => {
-      cells.forEach(c => c.textContent = Math.floor(Math.random() * 18) + 3);
-      ticks++;
-      if (ticks >= 8) {
-        clearInterval(interval);
-        state.attrs = {};
-        ATTRIBUTES.forEach(a => { state.attrs[a.key] = rollAttribute(); });
-        renderAttrGrid();
-        updateDerived();
-        updateStoryBtn();
-        document.getElementById('rerollBtn').disabled = false;
-        state.rolling = false;
-      }
-    }, 60);
-  }
-
-  // ============================================================
-  // BACKSTORY (Claude API)
-  // ============================================================
-  function getNotableStats() {
-    const strengths = [], weaknesses = [];
-    Object.entries(state.attrs).forEach(([k, v]) => {
-      const name = ATTRIBUTES.find(a => a.key === k).name;
-      if (v >= 18) strengths.push(`${name} ${v}`);
-      if (v <= 8) weaknesses.push(`${name} ${v}`);
-    });
-    return { strengths, weaknesses };
-  }
-
-  async function generateStory() {
-    const btn = document.getElementById('storyBtn');
-    const output = document.getElementById('storyOutput');
-    const errEl = document.getElementById('storyError');
-    errEl.style.display = 'none';
-    btn.disabled = true;
-    output.innerHTML = '<span class="loading">PROCESSANDO REGISTRO</span>';
-
-    const name = document.getElementById('charName').value.trim() || 'Sobrevivente sem nome';
-    const occ = OCCS[state.occ];
-    const { strengths, weaknesses } = getNotableStats();
-    const attrLine = ATTRIBUTES.map(a => `${a.key}=${state.attrs[a.key]}`).join(', ');
-    const lckPts = Math.floor(state.attrs.LCK / 4);
-    const allSkills = [...occ.skills, ...getAllSelectedSkillNames()];
-
-    const prompt = `Você é mestre de RPG escrevendo o histórico de fundo de um personagem para Dead Reign (Palladium Books), apocalipse zumbi após evento chamado "A Wave".
-
-Escreva 3 a 4 parágrafos curtos cobrindo:
-1. Vida antes da Wave (profissão, contexto concreto)
-2. O momento em que percebeu que o mundo havia acabado
-3. Como sobreviveu até agora (eventos-chave, perdas, ganhos)
-4. Motivação atual
-
-Personagem:
-- Nome: ${name}
-- O.C.C.: ${occ.name} (${occ.nameP}) — ${occ.desc}
-- Equipamento inicial: ${occ.equipment.join(', ')}
-- Perícias totais: ${allSkills.join(', ')}
-- Atributos: ${attrLine}
-- Sorte: LCK ${state.attrs.LCK} = ${lckPts} pts/sessão ${lckPts >= 4 ? '(pessoa visivelmente sortuda)' : lckPts <= 1 ? '(azar crônico)' : '(sorte comum)'}
-${strengths.length ? `- Destaques positivos: ${strengths.join('; ')}` : ''}
-${weaknesses.length ? `- Destaques negativos: ${weaknesses.join('; ')}` : ''}
-- Fraqueza da classe: ${occ.weakness}
-- Temas: ${occ.themes}
-
-Regras de tom:
-- Português brasileiro, sóbrio, realista. Sem melodrama exagerado.
-- Equipamento = o que a pessoa LITERALMENTE tinha no dia a dia. Sem kit tático além do listado.
-- As perícias devem aparecer naturalmente na história (ex: se tem Carpintaria secundária, talvez trabalhasse com isso; se tem Idioma, talvez tenha passado tempo no exterior).
-- Nada sobrenatural exceto para Reanimador e Cultista.
-- Coerência com atributos: PE baixo = frágil; MA alto = carismático; LCK alto = escapa por sorte.
-- 3-4 parágrafos. Sem títulos. Sem listas. Apenas prosa.
-
-Comece direto pela história.`;
-
-    try {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": getApiKey(),
-          "anthropic-version": "2023-06-01",
-          "anthropic-dangerous-direct-browser-access": "true"
-        },
-        body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
-          max_tokens: 1000,
-          messages: [{ role: "user", content: prompt }],
-        })
-      });
-      if (!response.ok) throw new Error(`API retornou ${response.status}`);
-      const data = await response.json();
-      const storyText = data.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
-      output.textContent = storyText;
-      showShareLink(storyText);
-    } catch (err) {
-      output.innerHTML = '';
-      errEl.textContent = `⚠ FALHA NA TRANSMISSÃO: ${err.message}. Tente novamente.`;
-      errEl.style.display = 'block';
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  // ============================================================
-  // API KEY MANAGEMENT
-  // ============================================================
-  const LS_KEY = 'dr_apikey';
-
-  function getApiKey() { return localStorage.getItem(LS_KEY) || ''; }
-
-  function setApiKeyUI(key) {
-    const panel  = document.getElementById('apikeyPanel');
-    const status = document.getElementById('apikeyStatus');
-    const input  = document.getElementById('apikeyInput');
-    const toggle = document.getElementById('changeKeyBtn');
-    if (key && key.startsWith('sk-')) {
-      panel.classList.add('hidden');
-      status.className = 'apikey-status ok';
-      status.textContent = '● CHAVE CONFIGURADA — histórico ativo';
-      input.value = key;
-      toggle.style.display = 'inline-block';
-    } else {
-      panel.classList.remove('hidden');
-      status.className = 'apikey-status missing';
-      status.textContent = '● CHAVE NÃO CONFIGURADA — histórico desativado';
-      toggle.style.display = 'none';
-    }
-    updateStoryBtn();
-  }
-
-  function initApiKey() {
-    const saved = getApiKey();
-    setApiKeyUI(saved);
-
-    document.getElementById('apikeyBtn').addEventListener('click', () => {
-      const val = document.getElementById('apikeyInput').value.trim();
-      if (!val.startsWith('sk-')) {
-        alert('Chave inválida. Deve começar com sk-ant-...');
-        return;
-      }
-      localStorage.setItem(LS_KEY, val);
-      setApiKeyUI(val);
-    });
-
-    document.getElementById('apikeyInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') document.getElementById('apikeyBtn').click();
-    });
-
-    document.getElementById('changeKeyBtn').addEventListener('click', () => {
-      document.getElementById('apikeyPanel').classList.remove('hidden');
-      document.getElementById('apikeyInput').focus();
-    });
-  }
-  function encodeCharacter(backstory) {
-    const occ = OCCS[state.occ];
+  function encodeCharacter() {
+    const backstory = (document.getElementById('backstoryInput')?.value || '').trim();
     const data = {
       n: document.getElementById('charName').value.trim() || 'Sobrevivente',
       o: state.occ,
@@ -1679,21 +1465,24 @@ Comece direto pela história.`;
       sdc: parseInt(document.getElementById('sdcVal').textContent) || 0,
       r: state.selectedRelated,
       s: state.selectedSecondary,
-      bg: backstory || ''
+      bg: backstory
     };
     return LZString.compressToEncodedURIComponent(JSON.stringify(data));
   }
 
-  function showShareLink(backstory) {
-    const encoded = encodeCharacter(backstory);
+  function generateLink() {
+    const encoded = encodeCharacter();
     const url = `${window.location.origin}${window.location.pathname}#${encoded}`;
     document.getElementById('linkUrl').textContent = url;
     document.getElementById('shareSection').classList.add('visible');
-    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+    // Remove listener antigo antes de adicionar novo
+    const btn = document.getElementById('copyLinkBtn');
+    const newBtn = btn.cloneNode(true);
+    btn.parentNode.replaceChild(newBtn, btn);
+    newBtn.addEventListener('click', () => {
       navigator.clipboard.writeText(url).then(() => {
-        const btn = document.getElementById('copyLinkBtn');
-        btn.textContent = '✓ COPIADO';
-        setTimeout(() => { btn.textContent = '⎘ COPIAR'; }, 2000);
+        newBtn.textContent = '✓ COPIADO';
+        setTimeout(() => { newBtn.textContent = '⎘ COPIAR'; }, 2000);
       });
     });
   }
@@ -1702,7 +1491,7 @@ Comece direto pela história.`;
   // VIEW MODE
   // ============================================================
   function getSkillDisplay(key) {
-    for (const [cat, list] of Object.entries(SKILLS)) {
+    for (const list of Object.values(SKILLS)) {
       const sk = list.find(s => s.key === key);
       if (sk) return sk;
     }
@@ -1718,7 +1507,6 @@ Comece direto pela história.`;
     const lckPts = Math.floor((data.a.LCK || 0) / 4);
     const spdFt  = (data.a.Spd || 0) * 20;
 
-    // Build skill rows
     function skillRow(key, tag) {
       const sk = getSkillDisplay(key);
       if (!sk) return '';
@@ -1728,20 +1516,16 @@ Comece direto pela história.`;
       return `<div class="vm-skill"><span class="sn">${sk.name} <em style="font-size:10px;color:var(--ink-soft)">[${tag}]</em></span>${pct}</div>`;
     }
 
-    // Fixed OCC skills
     const fixedRows = (occ.skills || []).map(s =>
       `<div class="vm-skill"><span class="sn">${s} <em style="font-size:10px;color:var(--ink-soft)">[classe]</em></span><span class="sp" style="color:var(--ink-soft)">—</span></div>`
     ).join('');
     const relRows = (data.r || []).map(k => skillRow(k, 'rel')).join('');
     const secRows = (data.s || []).map(k => skillRow(k, 'sec')).join('');
 
-    // Combat bonuses
-    const ppBonus = getBonus('PP', data.a.PP);
-    const psBonus = getBonus('PS', data.a.PS);
-    const meBonus = getBonus('ME', data.a.ME);
-
-    // Saves
-    const peBonus = getBonus('PE', data.a.PE);
+    const ppBonus    = getBonus('PP', data.a.PP);
+    const psBonus    = getBonus('PS', data.a.PS);
+    const meBonus    = getBonus('ME', data.a.ME);
+    const peBonus    = getBonus('PE', data.a.PE);
     const peBonusNum = peBonus ? parseInt(peBonus.match(/\d+/)?.[0] || 0) : 0;
 
     vm.innerHTML = `
@@ -1749,30 +1533,23 @@ Comece direto pela história.`;
         <span style="font-family:'Stardos Stencil',sans-serif;font-size:11px;letter-spacing:.15em;color:var(--stamp-red)">⚠ CLASSIFICADO — NÍVEL 4</span>
         <span style="font-family:'Stardos Stencil',sans-serif;font-size:11px;letter-spacing:.15em;color:var(--ink-soft)">DR-001 · FICHA DE PERSONAGEM</span>
       </div>
-
       <div class="vm-header">
         <h1>DEAD REIGN</h1>
         <div class="vm-name">${data.n}</div>
         <div class="vm-occ">${(occ.name || data.o).toUpperCase()} · ${occ.nameP || ''} · NÍVEL 1</div>
       </div>
-
       <div class="vm-section">
         <span class="vm-label">// ATRIBUTOS PRIMÁRIOS</span>
         <div class="vm-attr-grid">
           ${ATTRIBUTES.map(a => {
             const v = data.a[a.key] || 0;
             const b = getBonus(a.key, v);
-            return `<div class="vm-attr">
-              <div class="ak">${a.key}</div>
-              <div class="av ${v >= 18 ? 'ex' : ''}">${v}</div>
-              <div class="ab">${b}</div>
-            </div>`;
+            return `<div class="vm-attr"><div class="ak">${a.key}</div><div class="av ${v >= 18 ? 'ex' : ''}">${v}</div><div class="ab">${b}</div></div>`;
           }).join('')}
         </div>
       </div>
-
       <div class="vm-section">
-        <span class="vm-label">// STATUS DERIVADOS — NÍVEL 1</span>
+        <span class="vm-label">// STATUS DERIVADOS</span>
         <div class="vm-derived">
           <div class="vm-stat"><div class="sl">HIT POINTS</div><div class="sv">${data.hp}</div></div>
           <div class="vm-stat"><div class="sl">S.D.C.</div><div class="sv">${data.sdc}</div></div>
@@ -1780,17 +1557,14 @@ Comece direto pela história.`;
           <div class="vm-stat"><div class="sl">MOVIMENTO</div><div class="sv">${spdFt} ft</div></div>
         </div>
       </div>
-
       <div class="vm-section">
-        <span class="vm-label">// PERÍCIAS COMPLETAS (${(occ.skills||[]).length + (data.r||[]).length + (data.s||[]).length} total)</span>
+        <span class="vm-label">// PERÍCIAS (${(occ.skills||[]).length + (data.r||[]).length + (data.s||[]).length} total)</span>
         <div class="vm-skills">${fixedRows}${relRows}${secRows}</div>
       </div>
-
       <div class="vm-section">
         <span class="vm-label">// EQUIPAMENTO INICIAL</span>
         <div class="vm-equip">${(occ.equipment || []).map(e => `<div class="vm-item">${e}</div>`).join('')}</div>
       </div>
-
       <div class="vm-section">
         <span class="vm-label">// REFERÊNCIA DE COMBATE</span>
         <div class="vm-combat">
@@ -1802,18 +1576,15 @@ Comece direto pela história.`;
           <div class="vm-combat-cell"><span class="cl">SAVE INFECÇÃO</span><span class="cv">d20 ${peBonusNum ? '+' + peBonusNum : 'puro'} ≥16</span></div>
         </div>
       </div>
-
       <div class="vm-section">
         <span class="vm-label">// CLASSE — VANTAGEM E FRAQUEZA</span>
         <div class="vm-occ-bonus">${occ.bonus || '—'}</div>
         <div class="vm-weakness">${occ.weakness || '—'}</div>
       </div>
-
       ${data.bg ? `<div class="vm-section">
-        <span class="vm-label">// FIELD REPORT — HISTÓRICO</span>
-        <div class="vm-backstory">${data.bg}</div>
+        <span class="vm-label">// HISTÓRICO</span>
+        <div class="vm-backstory">${data.bg.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
       </div>` : ''}
-
       <div class="vm-section">
         <span class="vm-label">// RASTREAMENTO DE SESSÃO</span>
         <div class="vm-combat">
@@ -1821,49 +1592,35 @@ Comece direto pela história.`;
           <div class="vm-combat-cell"><span class="cl">SDC ATUAL</span><span class="cv" contenteditable="true">${data.sdc}</span></div>
           <div class="vm-combat-cell"><span class="cl">LUCK PTS</span><span class="cv" contenteditable="true">${lckPts}</span></div>
         </div>
-        <div style="font-size:11px;color:var(--ink-soft);margin-top:8px;font-style:italic;">Campos editáveis durante a sessão — alterações não são salvas.</div>
+        <div style="font-size:11px;color:var(--ink-soft);margin-top:8px;font-style:italic;">Campos editáveis durante a sessão.</div>
       </div>
-
       <div class="vm-btn-row no-print">
         <button class="action secondary" onclick="window.location.hash='';location.reload()">↩ NOVO PERSONAGEM</button>
         <button class="action secondary" onclick="window.print()">⎙ IMPRIMIR</button>
       </div>
-
-      <div class="footer" style="margin-top:32px;">
-        DEAD REIGN © PALLADIUM BOOKS · FICHA NÃO-OFICIAL · USO DE MESA
-      </div>
+      <div class="footer" style="margin-top:32px;">DEAD REIGN © PALLADIUM BOOKS · FICHA NÃO-OFICIAL · USO DE MESA</div>
     `;
   }
 
   // ============================================================
-  // INIT — detecta hash e decide modo
+  // INIT
   // ============================================================
   function initApp() {
     const hash = window.location.hash.slice(1);
     if (hash && typeof LZString !== 'undefined') {
       try {
         const data = JSON.parse(LZString.decompressFromEncodedURIComponent(hash));
-        if (data && data.o && data.a) {
-          renderViewMode(data);
-          return; // para aqui — não inicializa modo criação
-        }
-      } catch(e) {
-        console.warn('Hash inválido, carregando modo criação.', e);
-      }
+        if (data && data.o && data.a) { renderViewMode(data); return; }
+      } catch(e) { console.warn('Hash inválido, modo criação.', e); }
     }
-    // Modo criação normal
-    initApiKey();
     renderAttrGrid();
     renderOccGrid();
     document.getElementById('rollBtn').addEventListener('click', doRoll);
     document.getElementById('rerollBtn').addEventListener('click', doRoll);
-    document.getElementById('storyBtn').addEventListener('click', generateStory);
+    document.getElementById('genLinkBtn').addEventListener('click', generateLink);
     document.getElementById('printBtn').addEventListener('click', () => window.print());
   }
 
   initApp();
 
 </script>
-
-</body>
-</html>
