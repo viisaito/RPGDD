@@ -736,9 +736,58 @@
 
   /* ---- Responsive view mode ---- */
   @media (max-width: 720px) {
+    /* ---- Dossier wrapper ---- */
+    .dossier { padding: 20px 16px 48px; }
+
+    /* ---- Header ---- */
+    .title-stamp h1 { font-size: 36px; padding: 4px 14px; }
+    .classified-bar { flex-direction: column; gap: 4px; font-size: 10px; }
+
+    /* ---- Criação — atributos ---- */
+    .attr-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .attr-cell .value { font-size: 26px; }
+
+    /* ---- Criação — status derivados ---- */
+    .derived-grid { grid-template-columns: repeat(2, 1fr); }
+
+    /* ---- Criação — OCC ---- */
+    .occ-grid { grid-template-columns: 1fr; }
+    .occ-option .name-pt { display: none; }
+
+    /* ---- Criação — skill picker ---- */
+    .cat-tabs { gap: 4px; }
+    .cat-btn { font-size: 9px; padding: 4px 8px; }
+    .skill-list { max-height: 220px; }
+    .skill-picker-header { flex-wrap: wrap; gap: 6px; }
+    .skill-count { margin-left: 0; }
+
+    /* ---- Criação — formulário ---- */
+    .form-row { flex-direction: column; gap: 4px; }
+    .form-label { min-width: 0; }
+
+    /* ---- Criação — botões ---- */
+    .btn-row { flex-direction: column; }
+    button.action { text-align: center; }
+
+    /* ---- Share link ---- */
+    .link-url { font-size: 10px; word-break: break-all; }
+    .link-box { flex-direction: column; }
+
+    /* ---- View mode ---- */
     .vm-attr-grid { grid-template-columns: repeat(2, 1fr); }
     .vm-derived { grid-template-columns: repeat(2, 1fr); }
     .vm-skills { grid-template-columns: 1fr; }
+    .vm-combat { grid-template-columns: repeat(2, 1fr); }
+    .vm-header h1 { font-size: 28px; }
+    .vm-header .vm-name { font-size: 22px; }
+    .vm-btn-row { flex-direction: column; }
+  }
+
+  @media (max-width: 400px) {
+    .attr-grid { grid-template-columns: 1fr; }
+    .derived-grid { grid-template-columns: 1fr; }
+    .vm-attr-grid { grid-template-columns: 1fr; }
+    .vm-derived { grid-template-columns: 1fr; }
     .vm-combat { grid-template-columns: 1fr; }
   }
 
